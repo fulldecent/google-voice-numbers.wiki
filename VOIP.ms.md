@@ -1,18 +1,28 @@
-Here is how to also get all the numbers from VOIP.ms.
+# Get all available numbers from VOIP.ms
 
-Use API password
+API documentation: https://voip.ms/m/apidocs.php
 
-Use ONLY area codes you care about
+Need API password access.
 
-```sh
-seq 201 999 | xargs -n1 -P10 bash -c 'i=$0; url="https://voip.ms/api/v1/rest.php?api_username=YOURUSERNAME&api_password=YOURPASSWORD&method=searchDIDsUSA&type=starts&query=${i}"; curl -O -s $url; echo $url'
-```
+ONLY scrape area codes you care about.
 
 ```sh
-base="https://voip.ms/api/v1/rest.php?api_username=XXX&api_password=XXX&method=searchDIDsUSA&type=starts&query="
-seq 201 999 | xargs -n1 -P10 -I '{}' curl $base{} -o {}.json
+seq 201 999 > areacodes.txt
 ```
 
+Then scrape in parallel:
+
 ```sh
-cat * | jq '.. | .did?' | sort -u | tr -d '"'
+APIUSER=...
+APIPASS=...
+BASE="https://voip.ms/api/v1/rest.php?api_username=$APIUSER&api_password=$APIPASS&method=searchDIDsUSA&type=starts&query="
+
+cat areacodes.txt | xargs -n1 -P10 -I '{}' curl $BASE{} -o {}.json
 ```
+
+Save output:
+
+```sh
+cat *.json | jq '.. | .did?' | sort -u | tr -d '"' > numbers.txt
+```
+
